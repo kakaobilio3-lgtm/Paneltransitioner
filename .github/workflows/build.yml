@@ -1,0 +1,934 @@
+# QS Clock Transition - LSPosed module for Samsung One UI 8.5+
+# Pull the status bar down: the clock, status icons and battery glide into the
+# Quick Panel header (Xiaomi HyperOS / ColorOS 17 style) instead of just fading out.
+#
+# Usage: put this file at  .github/workflows/build.yml  in an empty GitHub repo and push.
+# The whole Android project is generated inside this workflow; the signed APK is
+# published as a GitHub Release.  Optional secrets for your own signing key:
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS
+name: Build QS Clock Transition
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # fallback signing key (stable, so updates install over each other). Override with secrets for a private key.
+  DEFAULT_KS_B64: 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
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Generate project
+        run: |
+          set -e
+          mkdir -p qs-clock-module
+          cd qs-clock-module
+          mkdir -p "$(dirname 'settings.gradle')"
+          cat > 'settings.gradle' <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = 'QsClockTransition'
+          include ':app', ':xposed-stub'
+          EOF
+          mkdir -p "$(dirname 'build.gradle')"
+          cat > 'build.gradle' <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+          mkdir -p "$(dirname 'gradle.properties')"
+          cat > 'gradle.properties' <<'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.nonTransitiveRClass=true
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/build.gradle')"
+          cat > 'xposed-stub/build.gradle' <<'EOF'
+          plugins { id 'java-library' }
+          java {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/IXposedHookLoadPackage.java')"
+          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/IXposedHookLoadPackage.java' <<'EOF'
+          package de.robv.android.xposed;
+          import de.robv.android.xposed.callbacks.XC_LoadPackage;
+          public interface IXposedHookLoadPackage {
+              void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable;
+          }
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XCallback.java')"
+          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XCallback.java' <<'EOF'
+          package de.robv.android.xposed.callbacks;
+          public abstract class XCallback {
+              public static class Param { }
+          }
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XC_LoadPackage.java')"
+          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XC_LoadPackage.java' <<'EOF'
+          package de.robv.android.xposed.callbacks;
+          public abstract class XC_LoadPackage extends XCallback {
+              public static final class LoadPackageParam extends XCallback.Param {
+                  public String packageName;
+                  public String processName;
+                  public ClassLoader classLoader;
+                  public boolean isFirstApplication;
+              }
+          }
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/XC_MethodHook.java')"
+          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/XC_MethodHook.java' <<'EOF'
+          package de.robv.android.xposed;
+          import de.robv.android.xposed.callbacks.XCallback;
+          public abstract class XC_MethodHook extends XCallback {
+              public XC_MethodHook() { }
+              public XC_MethodHook(int priority) { }
+              protected void beforeHookedMethod(MethodHookParam param) throws Throwable { }
+              protected void afterHookedMethod(MethodHookParam param) throws Throwable { }
+              public static class MethodHookParam extends XCallback.Param {
+                  public java.lang.reflect.Member method;
+                  public Object thisObject;
+                  public Object[] args;
+                  public Object getResult() { return null; }
+                  public void setResult(Object result) { }
+              }
+              public class Unhook { public void unhook() { } }
+          }
+          EOF
+          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/XposedBridge.java')"
+          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/XposedBridge.java' <<'EOF'
+          package de.robv.android.xposed;
+          import java.lang.reflect.Member;
+          public final class XposedBridge {
+              public static XC_MethodHook.Unhook hookMethod(Member hookMethod, XC_MethodHook callback) { return null; }
+              public static void log(String text) { }
+              public static void log(Throwable t) { }
+          }
+          EOF
+          mkdir -p "$(dirname 'app/build.gradle')"
+          cat > 'app/build.gradle' <<'EOF'
+          plugins { id 'com.android.application' }
+
+          android {
+              namespace 'com.qsclock.transition'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.qsclock.transition'
+                  minSdk 29
+                  targetSdk 35
+                  versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+                  versionName System.getenv('VERSION_NAME') ?: '1.0'
+              }
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv('KS_FILE') ?: 'missing.jks')
+                      storePassword System.getenv('KS_PASS') ?: 'android'
+                      keyAlias System.getenv('KS_ALIAS') ?: 'key0'
+                      keyPassword System.getenv('KS_PASS') ?: 'android'
+                  }
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.release
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              lint { abortOnError false; checkReleaseBuilds false }
+          }
+
+          dependencies {
+              compileOnly project(':xposed-stub')
+          }
+          EOF
+          mkdir -p "$(dirname 'app/src/main/AndroidManifest.xml')"
+          cat > 'app/src/main/AndroidManifest.xml' <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:label="@string/app_name"
+                  android:allowBackup="false">
+                  <meta-data android:name="xposedmodule" android:value="true" />
+                  <meta-data android:name="xposeddescription" android:value="@string/xposed_desc" />
+                  <meta-data android:name="xposedminversion" android:value="93" />
+                  <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+              </application>
+          </manifest>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/res/values/strings.xml')"
+          cat > 'app/src/main/res/values/strings.xml' <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">QS Clock Transition</string>
+              <string name="xposed_desc">One UI 8.5+: status bar clock and icons glide into the Quick Panel header while pulling down (Xiaomi / ColorOS style).</string>
+          </resources>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/res/values/arrays.xml')"
+          cat > 'app/src/main/res/values/arrays.xml' <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string-array name="xposed_scope">
+                  <item>com.android.systemui</item>
+              </string-array>
+          </resources>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/assets/xposed_init')"
+          cat > 'app/src/main/assets/xposed_init' <<'EOF'
+          com.qsclock.transition.Hook
+          EOF
+          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Hook.java')"
+          cat > 'app/src/main/java/com/qsclock/transition/Hook.java' <<'EOF'
+          package com.qsclock.transition;
+
+          import de.robv.android.xposed.IXposedHookLoadPackage;
+          import de.robv.android.xposed.callbacks.XC_LoadPackage;
+
+          public class Hook implements IXposedHookLoadPackage {
+              @Override
+              public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
+                  if (!"com.android.systemui".equals(lpparam.packageName)) return;
+                  try {
+                      Engine.install(lpparam.classLoader);
+                  } catch (Throwable t) {
+                      Log.e(t);
+                  }
+              }
+          }
+          EOF
+          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Log.java')"
+          cat > 'app/src/main/java/com/qsclock/transition/Log.java' <<'EOF'
+          package com.qsclock.transition;
+
+          import de.robv.android.xposed.XposedBridge;
+
+          final class Log {
+              static final String TAG = "QsClockTransition";
+
+              private Log() {}
+
+              static void i(String m) {
+                  try { XposedBridge.log(TAG + ": " + m); } catch (Throwable ignored) {}
+                  android.util.Log.i(TAG, m);
+              }
+
+              static void e(Throwable t) {
+                  try { XposedBridge.log(t); } catch (Throwable ignored) {}
+                  android.util.Log.e(TAG, "error", t);
+              }
+
+              static void e(String m, Throwable t) {
+                  i(m + " -> " + t);
+              }
+          }
+          EOF
+          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Engine.java')"
+          cat > 'app/src/main/java/com/qsclock/transition/Engine.java' <<'EOF'
+          package com.qsclock.transition;
+
+          import android.animation.ArgbEvaluator;
+          import android.graphics.Bitmap;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.os.SystemClock;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.ViewTreeObserver;
+          import android.widget.ImageView;
+          import android.widget.TextView;
+
+          import java.lang.ref.WeakReference;
+          import java.lang.reflect.Constructor;
+          import java.lang.reflect.Field;
+          import java.lang.reflect.Method;
+          import java.lang.reflect.Modifier;
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Enumeration;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Set;
+          import java.util.WeakHashMap;
+          import java.util.regex.Pattern;
+
+          import dalvik.system.DexFile;
+          import de.robv.android.xposed.XC_MethodHook;
+          import de.robv.android.xposed.XposedBridge;
+
+          /**
+           * Status bar clock / icons  ->  Quick Panel header transition (Xiaomi / ColorOS style).
+           *
+           * 1) Finds the status-bar clock and the quick-panel clock (+ status icons / battery).
+           * 2) Learns the shade expansion fraction (0..1) from SystemUI itself (auto-discovered hooks).
+           * 3) While the shade is being pulled, a "ghost" copy of the status-bar views is drawn in the
+           *    window overlay and moved/scaled to the quick-panel header positions, then cross-faded.
+           */
+          public final class Engine {
+              private Engine() {}
+
+              // ---- tuning -----------------------------------------------------------------------------
+              static final float EPS_START = 0.012f;  // progress needed to start a transition
+              static final float EPS_END = 0.004f;    // progress at which everything is restored
+              static final float MOVE_END = 0.86f;    // ghost reaches the header at this progress
+              static final float SETTLED = 0.999f;    // shade fully open
+
+              static final int KIND_NONE = 0, KIND_STATUS = 1, KIND_QS = 2;
+              static final int SRC_PANEL = 1, SRC_QS = 2;
+
+              static final List<WeakReference<TextView>> STATUS = new ArrayList<>();
+              static final List<WeakReference<TextView>> QS = new ArrayList<>();
+              static final WeakHashMap<View, Boolean> SEEN = new WeakHashMap<>();
+              static final WeakHashMap<ViewTreeObserver, Boolean> OBSERVERS = new WeakHashMap<>();
+              static final Set<String> LOGGED = new HashSet<>();
+              static final ArgbEvaluator EVAL = new ArgbEvaluator();
+
+              static volatile float panel, qs;
+              static volatile boolean panelEver, qsEver;
+              static float geoMin;
+
+              static boolean cycle, settled, idleVisible;
+              static long nextTry;
+              static ViewGroup overlayRoot;
+              static final List<Anim> ANIMS = new ArrayList<>();
+
+              static final ViewTreeObserver.OnPreDrawListener PRE_DRAW = () -> {
+                  try {
+                      tick();
+                  } catch (Throwable t) {
+                      Log.e(t);
+                  }
+                  return true;
+              };
+
+              // =========================================================================================
+              // install
+              // =========================================================================================
+              static void install(ClassLoader cl) {
+                  hookClockConstructors(cl);
+                  hookSources(cl);
+                  Log.i("installed (SystemUI)");
+              }
+
+              static void hookClockConstructors(ClassLoader cl) {
+                  String[] names = {"com.android.systemui.statusbar.policy.Clock", "android.widget.TextClock"};
+                  for (String n : names) {
+                      try {
+                          Class<?> c = Class.forName(n, false, cl);
+                          for (Constructor<?> k : c.getDeclaredConstructors()) {
+                              XposedBridge.hookMethod(k, new XC_MethodHook() {
+                                  @Override
+                                  protected void afterHookedMethod(MethodHookParam param) {
+                                      try {
+                                          if (param.thisObject instanceof TextView) track((TextView) param.thisObject);
+                                      } catch (Throwable t) {
+                                          Log.e(t);
+                                      }
+                                  }
+                              });
+                          }
+                      } catch (Throwable t) {
+                          Log.e("clock hook " + n, t);
+                      }
+                  }
+              }
+
+              static void track(final TextView v) {
+                  if (SEEN.put(v, Boolean.TRUE) != null) return;
+                  v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                      @Override
+                      public void onViewAttachedToWindow(View view) {
+                          try {
+                              int kind = classify(view);
+                              if (kind == KIND_NONE) return;
+                              List<WeakReference<TextView>> l = kind == KIND_STATUS ? STATUS : QS;
+                              for (int i = l.size() - 1; i >= 0; i--) {
+                                  TextView t = l.get(i).get();
+                                  if (t == null || t == view) l.remove(i);
+                              }
+                              l.add(new WeakReference<>(v));
+                              ViewTreeObserver o = view.getViewTreeObserver();
+                              if (o != null && o.isAlive() && OBSERVERS.put(o, Boolean.TRUE) == null) {
+                                  o.addOnPreDrawListener(PRE_DRAW);
+                              }
+                              String key = "clock-" + kind + "-" + idName(view);
+                              if (LOGGED.add(key)) {
+                                  Log.i("tracked " + (kind == KIND_STATUS ? "STATUS" : "QS") + " clock id=" + idName(view)
+                                          + " class=" + view.getClass().getName());
+                              }
+                          } catch (Throwable t) {
+                              Log.e(t);
+                          }
+                      }
+
+                      @Override
+                      public void onViewDetachedFromWindow(View view) {
+                      }
+                  });
+              }
+
+              static String idName(View v) {
+                  try {
+                      if (v.getId() != View.NO_ID) {
+                          return v.getResources().getResourceEntryName(v.getId()).toLowerCase(Locale.ROOT);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return "";
+              }
+
+              /** nearest ancestor wins: status bar view -> STATUS, quick panel / shade header -> QS. */
+              static int classify(View v) {
+                  int found = KIND_NONE;
+                  boolean bad = false;
+                  for (View c = v; c != null; c = (c.getParent() instanceof View) ? (View) c.getParent() : null) {
+                      String cn = c.getClass().getSimpleName().toLowerCase(Locale.ROOT);
+                      String in = idName(c);
+                      if (cn.contains("keyguard") || in.contains("keyguard") || cn.contains("aod") || in.contains("lockscreen")
+                              || cn.contains("headsup") || in.contains("heads_up")) {
+                          bad = true;
+                      }
+                      if (found == KIND_NONE) {
+                          if (cn.contains("statusbarview") || in.equals("status_bar") || in.equals("status_bar_contents")
+                                  || in.equals("status_bar_container")) {
+                              found = KIND_STATUS;
+                          } else if (cn.contains("qs") || cn.contains("quick") || in.contains("qs") || in.contains("quick")
+                                  || in.contains("shade_header") || cn.contains("shadeheader")) {
+                              found = KIND_QS;
+                          }
+                      }
+                  }
+                  return bad ? KIND_NONE : found;
+              }
+
+              // =========================================================================================
+              // progress sources (expansion fraction)
+              // =========================================================================================
+              static final Pattern NAME_FILTER = Pattern.compile(
+                      "^com\\.(android|samsung)\\.[\\w.]*(Shade|NotificationPanel|QuickPanel|QSImpl|QSFragment|Expansion)\\w*$",
+                      Pattern.CASE_INSENSITIVE);
+
+              static final String[] FALLBACK = {
+                      "com.android.systemui.shade.ShadeExpansionStateManager",
+                      "com.android.systemui.shade.NotificationPanelViewController",
+                      "com.android.systemui.statusbar.phone.NotificationPanelViewController",
+                      "com.android.systemui.qs.QSImpl",
+              };
+
+              static void hookSources(ClassLoader cl) {
+                  List<String> names = scanClassNames(cl);
+                  Collections.sort(names, (a, b) -> rank(a) - rank(b));
+                  int hooked = 0;
+                  for (String n : names) {
+                      if (hooked >= 24) break;
+                      Class<?> c;
+                      try {
+                          c = Class.forName(n, false, cl);
+                      } catch (Throwable t) {
+                          continue;
+                      }
+                      try {
+                          for (final Method m : c.getDeclaredMethods()) {
+                              final int kind = srcKind(m);
+                              if (kind == 0) continue;
+                              XposedBridge.hookMethod(m, new XC_MethodHook() {
+                                  @Override
+                                  protected void afterHookedMethod(MethodHookParam param) {
+                                      try {
+                                          float f = floatFrom(param.args);
+                                          if (f != f) return;  // NaN
+                                          if (LOGGED.add("feed-" + m)) Log.i("expansion source active: " + m);
+                                          if (kind == SRC_PANEL) {
+                                              panel = f;
+                                              panelEver = true;
+                                          } else {
+                                              qs = f;
+                                              qsEver = true;
+                                          }
+                                      } catch (Throwable t) {
+                                          Log.e(t);
+                                      }
+                                  }
+                              });
+                              hooked++;
+                              Log.i("hooked " + m);
+                          }
+                      } catch (Throwable t) {
+                          Log.e("hook " + n, t);
+                      }
+                  }
+                  if (hooked == 0) Log.i("WARNING: no expansion source found, using geometry fallback");
+              }
+
+              static int rank(String n) {
+                  if (n.contains("ExpansionStateManager")) return 0;
+                  if (n.contains("NotificationPanelViewController")) return 1;
+                  return 2;
+              }
+
+              static List<String> scanClassNames(ClassLoader cl) {
+                  List<String> out = new ArrayList<>();
+                  try {
+                      Class<?> bd = Class.forName("dalvik.system.BaseDexClassLoader");
+                      Field pf = bd.getDeclaredField("pathList");
+                      pf.setAccessible(true);
+                      Object pathList = pf.get(cl);
+                      Field ef = pathList.getClass().getDeclaredField("dexElements");
+                      ef.setAccessible(true);
+                      Object[] els = (Object[]) ef.get(pathList);
+                      for (Object el : els) {
+                          Field df = el.getClass().getDeclaredField("dexFile");
+                          df.setAccessible(true);
+                          Object dex = df.get(el);
+                          if (!(dex instanceof DexFile)) continue;
+                          Enumeration<String> en = ((DexFile) dex).entries();
+                          while (en.hasMoreElements()) {
+                              String n = en.nextElement();
+                              if (n.contains("systemui") && NAME_FILTER.matcher(n).matches()) out.add(n);
+                          }
+                      }
+                  } catch (Throwable t) {
+                      Log.e("class scan failed", t);
+                  }
+                  if (out.isEmpty()) Collections.addAll(out, FALLBACK);
+                  return out;
+              }
+
+              static int srcKind(Method m) {
+                  if (Modifier.isAbstract(m.getModifiers()) || m.getParameterTypes().length == 0) return 0;
+                  switch (m.getName().toLowerCase(Locale.ROOT)) {
+                      case "onpanelexpansionchanged":
+                      case "setexpandedfraction":
+                      case "onshadeexpansionchanged":
+                      case "setshadeexpansion":
+                      case "setpanelexpansion":
+                          return SRC_PANEL;
+                      case "setqsexpansion":
+                          return SRC_QS;
+                      default:
+                          return 0;
+                  }
+              }
+
+              /** first float argument in [0,1], or a "fraction" getter/field of an event object; NaN if none. */
+              static float floatFrom(Object[] args) {
+                  if (args == null) return Float.NaN;
+                  for (Object a : args) {
+                      if (a instanceof Float) {
+                          float f = (Float) a;
+                          return (f >= -0.001f && f <= 1.001f) ? clamp(f) : Float.NaN;
+                      }
+                      if (a != null && !(a instanceof Number) && !(a instanceof Boolean) && !(a instanceof CharSequence)) {
+                          Float g = readFraction(a);
+                          if (g != null) return clamp(g);
+                      }
+                  }
+                  return Float.NaN;
+              }
+
+              static Float readFraction(Object o) {
+                  try {
+                      Method m = o.getClass().getMethod("getFraction");
+                      Object r = m.invoke(o);
+                      if (r instanceof Float) return (Float) r;
+                  } catch (Throwable ignored) {
+                  }
+                  try {
+                      Field f = o.getClass().getDeclaredField("fraction");
+                      f.setAccessible(true);
+                      Object r = f.get(o);
+                      if (r instanceof Float) return (Float) r;
+                  } catch (Throwable ignored) {
+                  }
+                  return null;
+              }
+
+              /** last-resort source: how far the quick panel clock is from its final (layout) position. */
+              static float geo(TextView q) {
+                  if (q == null || !q.isAttachedToWindow() || q.getWidth() == 0) return -1f;
+                  if (!q.isShown()) return 0f;
+                  int[] loc = new int[2];
+                  q.getLocationOnScreen(loc);
+                  float off = loc[1] - layoutRect(q)[1];
+                  if (off < geoMin) geoMin = off;
+                  float min = -24f * q.getResources().getDisplayMetrics().density;
+                  if (geoMin > min) return 0f;
+                  return clamp(1f - off / geoMin);
+              }
+
+              static float progress(TextView q) {
+                  if (panelEver) return clamp(panel);
+                  if (qsEver) return clamp(qs);
+                  return geo(q);
+              }
+
+              // =========================================================================================
+              // per-frame logic
+              // =========================================================================================
+              static void tick() {
+                  TextView geoQ = (cycle && !ANIMS.isEmpty()) ? (TextView) ANIMS.get(0).dst : pick(QS);
+                  float p = progress(geoQ);
+                  if (p < 0f) return;
+
+                  if (!cycle) {
+                      TextView s = pick(STATUS);
+                      if (p <= EPS_START) {
+                          idleVisible = s != null && s.isShown() && s.getWidth() > 0;
+                          return;
+                      }
+                      if (s == null || geoQ == null || !idleVisible) return;
+                      if (SystemClock.uptimeMillis() < nextTry) return;
+                      startCycle(s, geoQ);
+                      if (!cycle) {
+                          nextTry = SystemClock.uptimeMillis() + 600;
+                          return;
+                      }
+                  }
+
+                  if (p <= EPS_END) {
+                      endCycle();
+                      return;
+                  }
+                  if (p >= SETTLED) {
+                      if (!settled) {
+                          settled = true;
+                          for (Anim a : ANIMS) a.settle(overlayRoot);
+                      }
+                      return;
+                  }
+                  settled = false;
+                  float e = clamp(p / MOVE_END);
+                  float f = clamp((p - MOVE_END) / (1f - MOVE_END));
+                  for (Anim a : ANIMS) a.apply(e, f);
+              }
+
+              static void startCycle(TextView s, TextView q) {
+                  View root = q.getRootView();
+                  if (!(root instanceof ViewGroup)) return;
+                  overlayRoot = (ViewGroup) root;
+                  ANIMS.clear();
+                  Anim clock = new Anim(s, q, true);
+                  clock.begin();
+                  if (!clock.valid) {
+                      overlayRoot = null;
+                      return;
+                  }
+                  ANIMS.add(clock);
+                  try {
+                      String[] types = {"StatusIconContainer", "BatteryMeterView"};
+                      for (String type : types) {
+                          View a = find(s.getRootView(), type, KIND_STATUS);
+                          View b = find(q.getRootView(), type, KIND_QS);
+                          if (a != null && b != null) {
+                              Anim an = new Anim(a, b, false);
+                              an.begin();
+                              if (an.valid) ANIMS.add(an);
+                          }
+                      }
+                  } catch (Throwable t) {
+                      Log.e(t);
+                  }
+                  cycle = true;
+                  settled = false;
+                  if (LOGGED.add("cycle-start")) Log.i("first transition started, parts=" + ANIMS.size());
+              }
+
+              static void endCycle() {
+                  for (Anim a : ANIMS) a.restore(overlayRoot);
+                  ANIMS.clear();
+                  cycle = false;
+                  settled = false;
+                  overlayRoot = null;
+              }
+
+              static View find(View v, String type, int kind) {
+                  if (v == null) return null;
+                  if (v.getClass().getName().contains(type) && v.getWidth() > 0
+                          && (kind == KIND_QS || v.isShown()) && classify(v) == kind) {
+                      return v;
+                  }
+                  if (v instanceof ViewGroup) {
+                      ViewGroup g = (ViewGroup) v;
+                      for (int i = 0; i < g.getChildCount(); i++) {
+                          View r = find(g.getChildAt(i), type, kind);
+                          if (r != null) return r;
+                      }
+                  }
+                  return null;
+              }
+
+              static TextView pick(List<WeakReference<TextView>> l) {
+                  TextView best = null;
+                  for (int i = l.size() - 1; i >= 0; i--) {
+                      TextView t = l.get(i).get();
+                      if (t == null) {
+                          l.remove(i);
+                          continue;
+                      }
+                      if (!t.isAttachedToWindow()) continue;
+                      if (best == null) best = t;
+                      if (t.isShown()) return t;
+                  }
+                  return best;
+              }
+
+              // =========================================================================================
+              // geometry helpers
+              // =========================================================================================
+              /** screen rect {x, y, w, h} from LAYOUT positions only (ignores translations/animations). */
+              static float[] layoutRect(View v) {
+                  float x = 0, y = 0;
+                  View c = v;
+                  while (c.getParent() instanceof View) {
+                      View pv = (View) c.getParent();
+                      x += c.getLeft() - pv.getScrollX();
+                      y += c.getTop() - pv.getScrollY();
+                      c = pv;
+                  }
+                  int[] rl = new int[2];
+                  c.getLocationOnScreen(rl);
+                  return new float[]{rl[0] + x, rl[1] + y, v.getWidth(), v.getHeight()};
+              }
+
+              /** center of the actual text inside a TextView whose layout rect is r. */
+              static float[] textCenter(TextView t, float[] r) {
+                  CharSequence cs = t.getText();
+                  float tw = t.getPaint().measureText(cs, 0, cs.length());
+                  Paint.FontMetrics fm = t.getPaint().getFontMetrics();
+                  float th = fm.descent - fm.ascent;
+                  int g = Gravity.getAbsoluteGravity(t.getGravity(), t.getLayoutDirection());
+                  float cx;
+                  switch (g & Gravity.HORIZONTAL_GRAVITY_MASK) {
+                      case Gravity.RIGHT:
+                          cx = r[0] + r[2] - t.getPaddingRight() - tw / 2f;
+                          break;
+                      case Gravity.CENTER_HORIZONTAL:
+                          cx = r[0] + r[2] / 2f;
+                          break;
+                      default:
+                          cx = r[0] + t.getPaddingLeft() + tw / 2f;
+                  }
+                  float cy;
+                  switch (t.getGravity() & Gravity.VERTICAL_GRAVITY_MASK) {
+                      case Gravity.BOTTOM:
+                          cy = r[1] + r[3] - t.getPaddingBottom() - th / 2f;
+                          break;
+                      case Gravity.CENTER_VERTICAL:
+                          cy = r[1] + r[3] / 2f;
+                          break;
+                      default:
+                          cy = r[1] + t.getPaddingTop() + th / 2f;
+                  }
+                  return new float[]{cx, cy};
+              }
+
+              static float clamp(float f) {
+                  return f < 0f ? 0f : (f > 1f ? 1f : f);
+              }
+
+              // =========================================================================================
+              // one moving part (clock / icon group / battery)
+              // =========================================================================================
+              static final class Anim {
+                  final View src, dst;
+                  final boolean text;
+                  View ghost;
+                  Bitmap bmp;
+                  boolean valid;
+                  float srcAlpha, dstAlpha;
+                  float sx, sy, dx, dy, sSize, dSize, scaleTo = 1f;
+                  int sColor, dColor, gw, gh;
+                  String lastText = "";
+
+                  Anim(View src, View dst, boolean text) {
+                      this.src = src;
+                      this.dst = dst;
+                      this.text = text;
+                  }
+
+                  void begin() {
+                      srcAlpha = src.getAlpha();
+                      dstAlpha = dst.getAlpha();
+                      float[] sr = layoutRect(src), dr = layoutRect(dst);
+                      if (sr[2] < 1 || sr[3] < 1 || dr[2] < 1 || dr[3] < 1) return;
+                      if (text) {
+                          TextView s = (TextView) src, d = (TextView) dst;
+                          float[] sc = textCenter(s, sr), dc = textCenter(d, dr);
+                          sx = sc[0];
+                          sy = sc[1];
+                          dx = dc[0];
+                          dy = dc[1];
+                          sSize = s.getTextSize();
+                          dSize = d.getTextSize();
+                          sColor = s.getCurrentTextColor();
+                          dColor = d.getCurrentTextColor();
+                          TextView g = new TextView(s.getContext());
+                          g.setIncludeFontPadding(s.getIncludeFontPadding());
+                          g.setSingleLine(true);
+                          g.setPadding(0, 0, 0, 0);
+                          g.setTypeface(s.getTypeface());
+                          g.setLetterSpacing(s.getLetterSpacing());
+                          g.setText(s.getText());
+                          lastText = s.getText().toString();
+                          ghost = g;
+                      } else {
+                          int w = Math.max(1, src.getWidth()), h = Math.max(1, src.getHeight());
+                          try {
+                              bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                              src.draw(new Canvas(bmp));
+                          } catch (Throwable t) {
+                              Log.e("snapshot failed", t);
+                              return;
+                          }
+                          ImageView g = new ImageView(src.getContext());
+                          g.setImageBitmap(bmp);
+                          g.setScaleType(ImageView.ScaleType.FIT_XY);
+                          g.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                                  View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                          g.layout(0, 0, w, h);
+                          sx = sr[0] + sr[2] / 2f;
+                          sy = sr[1] + sr[3] / 2f;
+                          dx = dr[0] + dr[2] / 2f;
+                          dy = dr[1] + dr[3] / 2f;
+                          float k = dr[2] / sr[2];
+                          scaleTo = k < 0.4f ? 0.4f : (k > 3f ? 3f : k);
+                          ghost = g;
+                      }
+                      valid = true;
+                  }
+
+                  void apply(float e, float f) {
+                      ViewGroup root = overlayRoot;
+                      if (!valid || root == null) return;
+                      src.setAlpha(0f);
+                      int[] rl = new int[2];
+                      root.getLocationOnScreen(rl);
+                      if (ghost.getParent() == null) root.getOverlay().add(ghost);
+                      if (text) {
+                          TextView g = (TextView) ghost;
+                          String now = ((TextView) src).getText().toString();
+                          if (!now.equals(lastText)) {
+                              g.setText(((TextView) src).getText());
+                              lastText = now;
+                          }
+                          g.setTextSize(TypedValue.COMPLEX_UNIT_PX, sSize + (dSize - sSize) * e);
+                          g.setTextColor((Integer) EVAL.evaluate(e, sColor, dColor));
+                          g.measure(0, 0);
+                          gw = g.getMeasuredWidth();
+                          gh = g.getMeasuredHeight();
+                          g.layout(0, 0, gw, gh);
+                      } else {
+                          gw = ghost.getWidth();
+                          gh = ghost.getHeight();
+                          float sc = 1f + (scaleTo - 1f) * e;
+                          ghost.setScaleX(sc);
+                          ghost.setScaleY(sc);
+                      }
+                      float cx = sx + (dx - sx) * e, cy = sy + (dy - sy) * e;
+                      ghost.setTranslationX(cx - gw / 2f - rl[0]);
+                      ghost.setTranslationY(cy - gh / 2f - rl[1]);
+                      ghost.setAlpha(1f - f);
+                      dst.setAlpha(f);
+                  }
+
+                  void detach(ViewGroup root) {
+                      if (ghost != null && ghost.getParent() != null && root != null) {
+                          root.getOverlay().remove(ghost);
+                      }
+                  }
+
+                  /** shade fully open: real header views take over. */
+                  void settle(ViewGroup root) {
+                      detach(root);
+                      if (valid) dst.setAlpha(1f);
+                  }
+
+                  /** shade closed again: give everything back to SystemUI. */
+                  void restore(ViewGroup root) {
+                      detach(root);
+                      if (valid) {
+                          src.setAlpha(srcAlpha);
+                          dst.setAlpha(dstAlpha);
+                      }
+                      if (bmp != null) {
+                          bmp.recycle();
+                          bmp = null;
+                      }
+                  }
+              }
+          }
+          EOF
+
+      - name: Prepare signing key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS_SECRET: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KS_PASS=$KS_PASS_SECRET" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=${KS_ALIAS_SECRET:-key0}" >> "$GITHUB_ENV"
+          else
+            echo "$DEFAULT_KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KS_PASS=android" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=key0" >> "$GITHUB_ENV"
+          fi
+          echo "KS_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: qs-clock-module
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp qs-clock-module/app/build/outputs/apk/release/app-release.apk "QsClockTransition-v1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QsClockTransition
+          path: QsClockTransition-v1.0.${{ github.run_number }}.apk
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: QS Clock Transition v1.0.${{ github.run_number }}
+          files: QsClockTransition-v1.0.${{ github.run_number }}.apk
+          body: |
+            LSPosed module for One UI 8.5+.
+            1. Install the APK, enable it in LSPosed, scope: **System UI** only.
+            2. Restart System UI (or reboot).
+            3. Pull the status bar down: clock, status icons and battery glide into the Quick Panel header.
+            Logs: `logcat | grep QsClockTransition` (also in the LSPosed module log).
