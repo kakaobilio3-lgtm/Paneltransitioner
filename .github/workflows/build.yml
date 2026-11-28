@@ -1,11 +1,12 @@
-# QS Clock Transition - LSPosed module for Samsung One UI 8.5+
-# Pull the status bar down: the clock, status icons and battery glide into the
-# Quick Panel header (Xiaomi HyperOS / ColorOS 17 style) instead of just fading out.
+# QS Clock Transition v2 (debug) - LSPosed module for Samsung One UI 8.5+
+# Status bar clock / icons / battery glide into the Quick Panel header while the shade is pulled
+# down (Xiaomi HyperOS / ColorOS 17 style). This version has a launcher app with settings and a
+# live debug logger (SystemUI -> app over broadcasts).
 #
-# Usage: put this file at  .github/workflows/build.yml  in an empty GitHub repo and push.
-# The whole Android project is generated inside this workflow; the signed APK is
-# published as a GitHub Release.  Optional secrets for your own signing key:
-#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS
+# Put this file at .github/workflows/build.yml of a GitHub repo and push.
+# The whole Android project is embedded below as a base64 ZIP (keeps this file short);
+# the signed APK is published as a GitHub Release.
+# Optional secrets for your own signing key: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS
 name: Build QS Clock Transition
 
 on:
@@ -17,7 +18,6 @@ permissions:
   contents: write
 
 env:
-  # fallback signing key (stable, so updates install over each other). Override with secrets for a private key.
   DEFAULT_KS_B64: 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
 
 jobs:
@@ -31,11 +31,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # ubuntu-latest already ships the Android SDK (ANDROID_HOME); no extra setup action needed
+      # ubuntu-latest already ships the Android SDK (ANDROID_HOME)
       - name: Install SDK packages
         run: |
           SDKM="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort | tail -n1)"
-          echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "platforms;android-35" "build-tools;34.0.0"
 
@@ -43,851 +42,171 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Generate project
+      - name: Unpack embedded project
         run: |
-          set -e
+          base64 -d > project.zip <<'B64'
+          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
+          FQhQu48/5ty/2K07L8C5v3tPCNTrl6EHI7dOakVglqQQcNVpJtWewKPfXWO4bqJ65J3XFgRYuRVVzGrJCBTemxVCrhN8oC6Z/aTTA6LmgCx3aPZgBILmw+okmRchLcXM/KwILvfCny2Nkp+Mtv7ps/l8/f5rBGwmojbUi2n3nd/Jvt/oXlsC
+          r+4mwQXz1nhLPSXwsSziHIObvIrzCqQgizMQLJwurEA9Q4D+G53OuhRe5KANS1mCtiriKlvyzlt94B9zsy3G2/I3qpWKb6gh0OqjYn9RD1qqC9j8IsV06xq9/5UmegVQSwECFAMUAAAACAB7MXxd1lxWskMAAABFAAAADAAAAAAAAAAAAAAA
+          pIEAAAAAYnVpbGQuZ3JhZGxlUEsBAhQDFAAAAAgAezF8XRBd37c9AAAAOwAAABEAAAAAAAAAAAAAAKSBbQAAAGdyYWRsZS5wcm9wZXJ0aWVzUEsBAhQDFAAAAAgAezF8XYV75nPEAAAALQEAAA8AAAAAAAAAAAAAAKSB2QAAAHNldHRpbmdz
+          LmdyYWRsZVBLAQIUAxQAAAAIAHsxfF3c4E+eXgAAAIkAAAAYAAAAAAAAAAAAAACkgcoBAAB4cG9zZWQtc3R1Yi9idWlsZC5ncmFkbGVQSwECFAMUAAAACAB7MXxdnlweIosAAADaAAAATAAAAAAAAAAAAAAApIFeAgAAeHBvc2VkLXN0dWIv
+          c3JjL21haW4vamF2YS9kZS9yb2J2L2FuZHJvaWQveHBvc2VkL0lYcG9zZWRIb29rTG9hZFBhY2thZ2UuamF2YVBLAQIUAxQAAAAIAHsxfF1KGzP8JAEAAMsCAABDAAAAAAAAAAAAAACkgVMDAAB4cG9zZWQtc3R1Yi9zcmMvbWFpbi9qYXZh
+          L2RlL3JvYnYvYW5kcm9pZC94cG9zZWQvWENfTWV0aG9kSG9vay5qYXZhUEsBAhQDFAAAAAgAezF8XXnVDXS4AAAAKwEAAEIAAAAAAAAAAAAAAKSB2AQAAHhwb3NlZC1zdHViL3NyYy9tYWluL2phdmEvZGUvcm9idi9hbmRyb2lkL3hwb3Nl
+          ZC9YcG9zZWRCcmlkZ2UuamF2YVBLAQIUAxQAAAAIAHsxfF0jyGbsqwAAAE0BAABOAAAAAAAAAAAAAACkgfAFAAB4cG9zZWQtc3R1Yi9zcmMvbWFpbi9qYXZhL2RlL3JvYnYvYW5kcm9pZC94cG9zZWQvY2FsbGJhY2tzL1hDX0xvYWRQYWNr
+          YWdlLmphdmFQSwECFAMUAAAACAB7MXxdP0+5xFsAAABwAAAASQAAAAAAAAAAAAAApIEHBwAAeHBvc2VkLXN0dWIvc3JjL21haW4vamF2YS9kZS9yb2J2L2FuZHJvaWQveHBvc2VkL2NhbGxiYWNrcy9YQ2FsbGJhY2suamF2YVBLAQIUAxQA
+          AAAIAHsxfF2//IbfvAEAABIEAAAQAAAAAAAAAAAAAACkgckHAABhcHAvYnVpbGQuZ3JhZGxlUEsBAhQDFAAAAAgAezF8XWY7wKJlAQAAmAMAACAAAAAAAAAAAAAAAKSBswkAAGFwcC9zcmMvbWFpbi9BbmRyb2lkTWFuaWZlc3QueG1sUEsB
+          AhQDFAAAAAgASTF8XW+ZCOWGAgAAMwgAADEAAAAAAAAAAAAAAKSBVgsAAGFwcC9zcmMvbWFpbi9qYXZhL2NvbS9xc2Nsb2NrL3RyYW5zaXRpb24vQ2ZnLmphdmFQSwECFAMUAAAACABJMXxd3NV1WacEAAB2DwAAMgAAAAAAAAAAAAAApIEr
+          DgAAYXBwL3NyYy9tYWluL2phdmEvY29tL3FzY2xvY2svdHJhbnNpdGlvbi9Db21tLmphdmFQSwECFAMUAAAACABsMXxdGAIpvlgiAAC7iwAANAAAAAAAAAAAAAAApIEiEwAAYXBwL3NyYy9tYWluL2phdmEvY29tL3FzY2xvY2svdHJhbnNp
+          dGlvbi9FbmdpbmUuamF2YVBLAQIUAxQAAAAIAEkxfF002/KiJgEAAGYCAAAyAAAAAAAAAAAAAACkgcw1AABhcHAvc3JjL21haW4vamF2YS9jb20vcXNjbG9jay90cmFuc2l0aW9uL0hvb2suamF2YVBLAQIUAxQAAAAIAEkxfF3ETqLYqwIA
+          AGcGAAAxAAAAAAAAAAAAAACkgUI3AABhcHAvc3JjL21haW4vamF2YS9jb20vcXNjbG9jay90cmFuc2l0aW9uL0xvZy5qYXZhUEsBAhQDFAAAAAgAezF8XXYYnuRCCwAAISUAADoAAAAAAAAAAAAAAKSBPDoAAGFwcC9zcmMvbWFpbi9qYXZh
+          L2NvbS9xc2Nsb2NrL3RyYW5zaXRpb24vTWFpbkFjdGl2aXR5LmphdmFQSwECFAMUAAAACAB7MXxdjaWfkh4AAAAcAAAAHwAAAAAAAAAAAAAApIHWRQAAYXBwL3NyYy9tYWluL2Fzc2V0cy94cG9zZWRfaW5pdFBLAQIUAxQAAAAIAHsxfF1l
+          pZ8HdwAAAKUAAAAiAAAAAAAAAAAAAACkgTFGAABhcHAvc3JjL21haW4vcmVzL3ZhbHVlcy9hcnJheXMueG1sUEsBAhQDFAAAAAgAezF8XYjSbBRbAAAAaAAAACIAAAAAAAAAAAAAAKSB6EYAAGFwcC9zcmMvbWFpbi9yZXMvdmFsdWVzL2Nv
+          bG9ycy54bWxQSwECFAMUAAAACAB7MXxdc8wlqM0AAAAYAQAAIwAAAAAAAAAAAAAApIGDRwAAYXBwL3NyYy9tYWluL3Jlcy92YWx1ZXMvc3RyaW5ncy54bWxQSwECFAMUAAAACAB7MXxd+kpCX5cAAADsAAAALgAAAAAAAAAAAAAApIGRSAAA
+          YXBwL3NyYy9tYWluL3Jlcy9taXBtYXAtYW55ZHBpL2ljX2xhdW5jaGVyLnhtbFBLAQIUAxQAAAAIAHsxfF3dumYLBQEAAFwCAAAjAAAAAAAAAAAAAACkgXRJAABhcHAvc3JjL21haW4vcmVzL2RyYXdhYmxlL2ljX2ZnLnhtbFBLBQYAAAAA
+          FwAXAAkIAAC6SgAAAAA=
+          B64
           mkdir -p qs-clock-module
-          cd qs-clock-module
-          mkdir -p "$(dirname 'settings.gradle')"
-          cat > 'settings.gradle' <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories { google(); mavenCentral() }
-          }
-          rootProject.name = 'QsClockTransition'
-          include ':app', ':xposed-stub'
-          EOF
-          mkdir -p "$(dirname 'build.gradle')"
-          cat > 'build.gradle' <<'EOF'
-          plugins { id 'com.android.application' version '8.7.3' apply false }
-          EOF
-          mkdir -p "$(dirname 'gradle.properties')"
-          cat > 'gradle.properties' <<'EOF'
-          org.gradle.jvmargs=-Xmx2g
-          android.nonTransitiveRClass=true
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/build.gradle')"
-          cat > 'xposed-stub/build.gradle' <<'EOF'
-          plugins { id 'java-library' }
-          java {
-              sourceCompatibility = JavaVersion.VERSION_17
-              targetCompatibility = JavaVersion.VERSION_17
-          }
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/IXposedHookLoadPackage.java')"
-          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/IXposedHookLoadPackage.java' <<'EOF'
-          package de.robv.android.xposed;
-          import de.robv.android.xposed.callbacks.XC_LoadPackage;
-          public interface IXposedHookLoadPackage {
-              void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable;
-          }
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XCallback.java')"
-          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XCallback.java' <<'EOF'
-          package de.robv.android.xposed.callbacks;
-          public abstract class XCallback {
-              public static class Param { }
-          }
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XC_LoadPackage.java')"
-          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/callbacks/XC_LoadPackage.java' <<'EOF'
-          package de.robv.android.xposed.callbacks;
-          public abstract class XC_LoadPackage extends XCallback {
-              public static final class LoadPackageParam extends XCallback.Param {
-                  public String packageName;
-                  public String processName;
-                  public ClassLoader classLoader;
-                  public boolean isFirstApplication;
-              }
-          }
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/XC_MethodHook.java')"
-          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/XC_MethodHook.java' <<'EOF'
-          package de.robv.android.xposed;
-          import de.robv.android.xposed.callbacks.XCallback;
-          public abstract class XC_MethodHook extends XCallback {
-              public XC_MethodHook() { }
-              public XC_MethodHook(int priority) { }
-              protected void beforeHookedMethod(MethodHookParam param) throws Throwable { }
-              protected void afterHookedMethod(MethodHookParam param) throws Throwable { }
-              public static class MethodHookParam extends XCallback.Param {
-                  public java.lang.reflect.Member method;
-                  public Object thisObject;
-                  public Object[] args;
-                  public Object getResult() { return null; }
-                  public void setResult(Object result) { }
-              }
-              public class Unhook { public void unhook() { } }
-          }
-          EOF
-          mkdir -p "$(dirname 'xposed-stub/src/main/java/de/robv/android/xposed/XposedBridge.java')"
-          cat > 'xposed-stub/src/main/java/de/robv/android/xposed/XposedBridge.java' <<'EOF'
-          package de.robv.android.xposed;
-          import java.lang.reflect.Member;
-          public final class XposedBridge {
-              public static XC_MethodHook.Unhook hookMethod(Member hookMethod, XC_MethodHook callback) { return null; }
-              public static void log(String text) { }
-              public static void log(Throwable t) { }
-          }
-          EOF
-          mkdir -p "$(dirname 'app/build.gradle')"
-          cat > 'app/build.gradle' <<'EOF'
-          plugins { id 'com.android.application' }
-
-          android {
-              namespace 'com.qsclock.transition'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.qsclock.transition'
-                  minSdk 29
-                  targetSdk 35
-                  versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
-                  versionName System.getenv('VERSION_NAME') ?: '1.0'
-              }
-              signingConfigs {
-                  release {
-                      storeFile file(System.getenv('KS_FILE') ?: 'missing.jks')
-                      storePassword System.getenv('KS_PASS') ?: 'android'
-                      keyAlias System.getenv('KS_ALIAS') ?: 'key0'
-                      keyPassword System.getenv('KS_PASS') ?: 'android'
-                  }
-              }
-              buildTypes {
-                  release {
-                      minifyEnabled false
-                      signingConfig signingConfigs.release
-                  }
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-              lint { abortOnError false; checkReleaseBuilds false }
-          }
-
-          dependencies {
-              compileOnly project(':xposed-stub')
-          }
-          EOF
-          mkdir -p "$(dirname 'app/src/main/AndroidManifest.xml')"
-          cat > 'app/src/main/AndroidManifest.xml' <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:label="@string/app_name"
-                  android:allowBackup="false">
-                  <meta-data android:name="xposedmodule" android:value="true" />
-                  <meta-data android:name="xposeddescription" android:value="@string/xposed_desc" />
-                  <meta-data android:name="xposedminversion" android:value="93" />
-                  <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
-              </application>
-          </manifest>
-          EOF
-          mkdir -p "$(dirname 'app/src/main/res/values/strings.xml')"
-          cat > 'app/src/main/res/values/strings.xml' <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="app_name">QS Clock Transition</string>
-              <string name="xposed_desc">One UI 8.5+: status bar clock and icons glide into the Quick Panel header while pulling down (Xiaomi / ColorOS style).</string>
-          </resources>
-          EOF
-          mkdir -p "$(dirname 'app/src/main/res/values/arrays.xml')"
-          cat > 'app/src/main/res/values/arrays.xml' <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string-array name="xposed_scope">
-                  <item>com.android.systemui</item>
-              </string-array>
-          </resources>
-          EOF
-          mkdir -p "$(dirname 'app/src/main/assets/xposed_init')"
-          cat > 'app/src/main/assets/xposed_init' <<'EOF'
-          com.qsclock.transition.Hook
-          EOF
-          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Hook.java')"
-          cat > 'app/src/main/java/com/qsclock/transition/Hook.java' <<'EOF'
-          package com.qsclock.transition;
-
-          import de.robv.android.xposed.IXposedHookLoadPackage;
-          import de.robv.android.xposed.callbacks.XC_LoadPackage;
-
-          public class Hook implements IXposedHookLoadPackage {
-              @Override
-              public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
-                  if (!"com.android.systemui".equals(lpparam.packageName)) return;
-                  try {
-                      Engine.install(lpparam.classLoader);
-                  } catch (Throwable t) {
-                      Log.e(t);
-                  }
-              }
-          }
-          EOF
-          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Log.java')"
-          cat > 'app/src/main/java/com/qsclock/transition/Log.java' <<'EOF'
-          package com.qsclock.transition;
-
-          import de.robv.android.xposed.XposedBridge;
-
-          final class Log {
-              static final String TAG = "QsClockTransition";
-
-              private Log() {}
-
-              static void i(String m) {
-                  try { XposedBridge.log(TAG + ": " + m); } catch (Throwable ignored) {}
-                  android.util.Log.i(TAG, m);
-              }
-
-              static void e(Throwable t) {
-                  try { XposedBridge.log(t); } catch (Throwable ignored) {}
-                  android.util.Log.e(TAG, "error", t);
-              }
-
-              static void e(String m, Throwable t) {
-                  i(m + " -> " + t);
-              }
-          }
-          EOF
-          mkdir -p "$(dirname 'app/src/main/java/com/qsclock/transition/Engine.java')"
-          cat > 'app/src/main/java/com/qsclock/transition/Engine.java' <<'EOF'
-          package com.qsclock.transition;
-
-          import android.animation.ArgbEvaluator;
-          import android.graphics.Bitmap;
-          import android.graphics.Canvas;
-          import android.graphics.Paint;
-          import android.os.SystemClock;
-          import android.util.TypedValue;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.view.ViewGroup;
-          import android.view.ViewTreeObserver;
-          import android.widget.ImageView;
-          import android.widget.TextView;
-
-          import java.lang.ref.WeakReference;
-          import java.lang.reflect.Constructor;
-          import java.lang.reflect.Field;
-          import java.lang.reflect.Method;
-          import java.lang.reflect.Modifier;
-          import java.util.ArrayList;
-          import java.util.Collections;
-          import java.util.Enumeration;
-          import java.util.HashSet;
-          import java.util.List;
-          import java.util.Locale;
-          import java.util.Set;
-          import java.util.WeakHashMap;
-          import java.util.regex.Pattern;
-
-          import dalvik.system.DexFile;
-          import de.robv.android.xposed.XC_MethodHook;
-          import de.robv.android.xposed.XposedBridge;
-
-          /**
-           * Status bar clock / icons  ->  Quick Panel header transition (Xiaomi / ColorOS style).
-           *
-           * 1) Finds the status-bar clock and the quick-panel clock (+ status icons / battery).
-           * 2) Learns the shade expansion fraction (0..1) from SystemUI itself (auto-discovered hooks).
-           * 3) While the shade is being pulled, a "ghost" copy of the status-bar views is drawn in the
-           *    window overlay and moved/scaled to the quick-panel header positions, then cross-faded.
-           */
-          public final class Engine {
-              private Engine() {}
-
-              // ---- tuning -----------------------------------------------------------------------------
-              static final float EPS_START = 0.012f;  // progress needed to start a transition
-              static final float EPS_END = 0.004f;    // progress at which everything is restored
-              static final float MOVE_END = 0.86f;    // ghost reaches the header at this progress
-              static final float SETTLED = 0.999f;    // shade fully open
-
-              static final int KIND_NONE = 0, KIND_STATUS = 1, KIND_QS = 2;
-              static final int SRC_PANEL = 1, SRC_QS = 2;
-
-              static final List<WeakReference<TextView>> STATUS = new ArrayList<>();
-              static final List<WeakReference<TextView>> QS = new ArrayList<>();
-              static final WeakHashMap<View, Boolean> SEEN = new WeakHashMap<>();
-              static final WeakHashMap<ViewTreeObserver, Boolean> OBSERVERS = new WeakHashMap<>();
-              static final Set<String> LOGGED = new HashSet<>();
-              static final ArgbEvaluator EVAL = new ArgbEvaluator();
-
-              static volatile float panel, qs;
-              static volatile boolean panelEver, qsEver;
-              static float geoMin;
-
-              static boolean cycle, settled, idleVisible;
-              static long nextTry;
-              static ViewGroup overlayRoot;
-              static final List<Anim> ANIMS = new ArrayList<>();
-
-              static final ViewTreeObserver.OnPreDrawListener PRE_DRAW = () -> {
-                  try {
-                      tick();
-                  } catch (Throwable t) {
-                      Log.e(t);
-                  }
-                  return true;
-              };
-
-              // =========================================================================================
-              // install
-              // =========================================================================================
-              static void install(ClassLoader cl) {
-                  hookClockConstructors(cl);
-                  hookSources(cl);
-                  Log.i("installed (SystemUI)");
-              }
-
-              static void hookClockConstructors(ClassLoader cl) {
-                  String[] names = {"com.android.systemui.statusbar.policy.Clock", "android.widget.TextClock"};
-                  for (String n : names) {
-                      try {
-                          Class<?> c = Class.forName(n, false, cl);
-                          for (Constructor<?> k : c.getDeclaredConstructors()) {
-                              XposedBridge.hookMethod(k, new XC_MethodHook() {
-                                  @Override
-                                  protected void afterHookedMethod(MethodHookParam param) {
-                                      try {
-                                          if (param.thisObject instanceof TextView) track((TextView) param.thisObject);
-                                      } catch (Throwable t) {
-                                          Log.e(t);
-                                      }
-                                  }
-                              });
-                          }
-                      } catch (Throwable t) {
-                          Log.e("clock hook " + n, t);
-                      }
-                  }
-              }
-
-              static void track(final TextView v) {
-                  if (SEEN.put(v, Boolean.TRUE) != null) return;
-                  v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                      @Override
-                      public void onViewAttachedToWindow(View view) {
-                          try {
-                              int kind = classify(view);
-                              if (kind == KIND_NONE) return;
-                              List<WeakReference<TextView>> l = kind == KIND_STATUS ? STATUS : QS;
-                              for (int i = l.size() - 1; i >= 0; i--) {
-                                  TextView t = l.get(i).get();
-                                  if (t == null || t == view) l.remove(i);
-                              }
-                              l.add(new WeakReference<>(v));
-                              ViewTreeObserver o = view.getViewTreeObserver();
-                              if (o != null && o.isAlive() && OBSERVERS.put(o, Boolean.TRUE) == null) {
-                                  o.addOnPreDrawListener(PRE_DRAW);
-                              }
-                              String key = "clock-" + kind + "-" + idName(view);
-                              if (LOGGED.add(key)) {
-                                  Log.i("tracked " + (kind == KIND_STATUS ? "STATUS" : "QS") + " clock id=" + idName(view)
-                                          + " class=" + view.getClass().getName());
-                              }
-                          } catch (Throwable t) {
-                              Log.e(t);
-                          }
-                      }
-
-                      @Override
-                      public void onViewDetachedFromWindow(View view) {
-                      }
-                  });
-              }
-
-              static String idName(View v) {
-                  try {
-                      if (v.getId() != View.NO_ID) {
-                          return v.getResources().getResourceEntryName(v.getId()).toLowerCase(Locale.ROOT);
-                      }
-                  } catch (Throwable ignored) {
-                  }
-                  return "";
-              }
-
-              /** nearest ancestor wins: status bar view -> STATUS, quick panel / shade header -> QS. */
-              static int classify(View v) {
-                  int found = KIND_NONE;
-                  boolean bad = false;
-                  for (View c = v; c != null; c = (c.getParent() instanceof View) ? (View) c.getParent() : null) {
-                      String cn = c.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-                      String in = idName(c);
-                      if (cn.contains("keyguard") || in.contains("keyguard") || cn.contains("aod") || in.contains("lockscreen")
-                              || cn.contains("headsup") || in.contains("heads_up")) {
-                          bad = true;
-                      }
-                      if (found == KIND_NONE) {
-                          if (cn.contains("statusbarview") || in.equals("status_bar") || in.equals("status_bar_contents")
-                                  || in.equals("status_bar_container")) {
-                              found = KIND_STATUS;
-                          } else if (cn.contains("qs") || cn.contains("quick") || in.contains("qs") || in.contains("quick")
-                                  || in.contains("shade_header") || cn.contains("shadeheader")) {
-                              found = KIND_QS;
-                          }
-                      }
-                  }
-                  return bad ? KIND_NONE : found;
-              }
-
-              // =========================================================================================
-              // progress sources (expansion fraction)
-              // =========================================================================================
-              static final Pattern NAME_FILTER = Pattern.compile(
-                      "^com\\.(android|samsung)\\.[\\w.]*(Shade|NotificationPanel|QuickPanel|QSImpl|QSFragment|Expansion)\\w*$",
-                      Pattern.CASE_INSENSITIVE);
-
-              static final String[] FALLBACK = {
-                      "com.android.systemui.shade.ShadeExpansionStateManager",
-                      "com.android.systemui.shade.NotificationPanelViewController",
-                      "com.android.systemui.statusbar.phone.NotificationPanelViewController",
-                      "com.android.systemui.qs.QSImpl",
-              };
-
-              static void hookSources(ClassLoader cl) {
-                  List<String> names = scanClassNames(cl);
-                  Collections.sort(names, (a, b) -> rank(a) - rank(b));
-                  int hooked = 0;
-                  for (String n : names) {
-                      if (hooked >= 24) break;
-                      Class<?> c;
-                      try {
-                          c = Class.forName(n, false, cl);
-                      } catch (Throwable t) {
-                          continue;
-                      }
-                      try {
-                          for (final Method m : c.getDeclaredMethods()) {
-                              final int kind = srcKind(m);
-                              if (kind == 0) continue;
-                              XposedBridge.hookMethod(m, new XC_MethodHook() {
-                                  @Override
-                                  protected void afterHookedMethod(MethodHookParam param) {
-                                      try {
-                                          float f = floatFrom(param.args);
-                                          if (f != f) return;  // NaN
-                                          if (LOGGED.add("feed-" + m)) Log.i("expansion source active: " + m);
-                                          if (kind == SRC_PANEL) {
-                                              panel = f;
-                                              panelEver = true;
-                                          } else {
-                                              qs = f;
-                                              qsEver = true;
-                                          }
-                                      } catch (Throwable t) {
-                                          Log.e(t);
-                                      }
-                                  }
-                              });
-                              hooked++;
-                              Log.i("hooked " + m);
-                          }
-                      } catch (Throwable t) {
-                          Log.e("hook " + n, t);
-                      }
-                  }
-                  if (hooked == 0) Log.i("WARNING: no expansion source found, using geometry fallback");
-              }
-
-              static int rank(String n) {
-                  if (n.contains("ExpansionStateManager")) return 0;
-                  if (n.contains("NotificationPanelViewController")) return 1;
-                  return 2;
-              }
-
-              static List<String> scanClassNames(ClassLoader cl) {
-                  List<String> out = new ArrayList<>();
-                  try {
-                      Class<?> bd = Class.forName("dalvik.system.BaseDexClassLoader");
-                      Field pf = bd.getDeclaredField("pathList");
-                      pf.setAccessible(true);
-                      Object pathList = pf.get(cl);
-                      Field ef = pathList.getClass().getDeclaredField("dexElements");
-                      ef.setAccessible(true);
-                      Object[] els = (Object[]) ef.get(pathList);
-                      for (Object el : els) {
-                          Field df = el.getClass().getDeclaredField("dexFile");
-                          df.setAccessible(true);
-                          Object dex = df.get(el);
-                          if (!(dex instanceof DexFile)) continue;
-                          Enumeration<String> en = ((DexFile) dex).entries();
-                          while (en.hasMoreElements()) {
-                              String n = en.nextElement();
-                              if (n.contains("systemui") && NAME_FILTER.matcher(n).matches()) out.add(n);
-                          }
-                      }
-                  } catch (Throwable t) {
-                      Log.e("class scan failed", t);
-                  }
-                  if (out.isEmpty()) Collections.addAll(out, FALLBACK);
-                  return out;
-              }
-
-              static int srcKind(Method m) {
-                  if (Modifier.isAbstract(m.getModifiers()) || m.getParameterTypes().length == 0) return 0;
-                  switch (m.getName().toLowerCase(Locale.ROOT)) {
-                      case "onpanelexpansionchanged":
-                      case "setexpandedfraction":
-                      case "onshadeexpansionchanged":
-                      case "setshadeexpansion":
-                      case "setpanelexpansion":
-                          return SRC_PANEL;
-                      case "setqsexpansion":
-                          return SRC_QS;
-                      default:
-                          return 0;
-                  }
-              }
-
-              /** first float argument in [0,1], or a "fraction" getter/field of an event object; NaN if none. */
-              static float floatFrom(Object[] args) {
-                  if (args == null) return Float.NaN;
-                  for (Object a : args) {
-                      if (a instanceof Float) {
-                          float f = (Float) a;
-                          return (f >= -0.001f && f <= 1.001f) ? clamp(f) : Float.NaN;
-                      }
-                      if (a != null && !(a instanceof Number) && !(a instanceof Boolean) && !(a instanceof CharSequence)) {
-                          Float g = readFraction(a);
-                          if (g != null) return clamp(g);
-                      }
-                  }
-                  return Float.NaN;
-              }
-
-              static Float readFraction(Object o) {
-                  try {
-                      Method m = o.getClass().getMethod("getFraction");
-                      Object r = m.invoke(o);
-                      if (r instanceof Float) return (Float) r;
-                  } catch (Throwable ignored) {
-                  }
-                  try {
-                      Field f = o.getClass().getDeclaredField("fraction");
-                      f.setAccessible(true);
-                      Object r = f.get(o);
-                      if (r instanceof Float) return (Float) r;
-                  } catch (Throwable ignored) {
-                  }
-                  return null;
-              }
-
-              /** last-resort source: how far the quick panel clock is from its final (layout) position. */
-              static float geo(TextView q) {
-                  if (q == null || !q.isAttachedToWindow() || q.getWidth() == 0) return -1f;
-                  if (!q.isShown()) return 0f;
-                  int[] loc = new int[2];
-                  q.getLocationOnScreen(loc);
-                  float off = loc[1] - layoutRect(q)[1];
-                  if (off < geoMin) geoMin = off;
-                  float min = -24f * q.getResources().getDisplayMetrics().density;
-                  if (geoMin > min) return 0f;
-                  return clamp(1f - off / geoMin);
-              }
-
-              static float progress(TextView q) {
-                  if (panelEver) return clamp(panel);
-                  if (qsEver) return clamp(qs);
-                  return geo(q);
-              }
-
-              // =========================================================================================
-              // per-frame logic
-              // =========================================================================================
-              static void tick() {
-                  TextView geoQ = (cycle && !ANIMS.isEmpty()) ? (TextView) ANIMS.get(0).dst : pick(QS);
-                  float p = progress(geoQ);
-                  if (p < 0f) return;
-
-                  if (!cycle) {
-                      TextView s = pick(STATUS);
-                      if (p <= EPS_START) {
-                          idleVisible = s != null && s.isShown() && s.getWidth() > 0;
-                          return;
-                      }
-                      if (s == null || geoQ == null || !idleVisible) return;
-                      if (SystemClock.uptimeMillis() < nextTry) return;
-                      startCycle(s, geoQ);
-                      if (!cycle) {
-                          nextTry = SystemClock.uptimeMillis() + 600;
-                          return;
-                      }
-                  }
-
-                  if (p <= EPS_END) {
-                      endCycle();
-                      return;
-                  }
-                  if (p >= SETTLED) {
-                      if (!settled) {
-                          settled = true;
-                          for (Anim a : ANIMS) a.settle(overlayRoot);
-                      }
-                      return;
-                  }
-                  settled = false;
-                  float e = clamp(p / MOVE_END);
-                  float f = clamp((p - MOVE_END) / (1f - MOVE_END));
-                  for (Anim a : ANIMS) a.apply(e, f);
-              }
-
-              static void startCycle(TextView s, TextView q) {
-                  View root = q.getRootView();
-                  if (!(root instanceof ViewGroup)) return;
-                  overlayRoot = (ViewGroup) root;
-                  ANIMS.clear();
-                  Anim clock = new Anim(s, q, true);
-                  clock.begin();
-                  if (!clock.valid) {
-                      overlayRoot = null;
-                      return;
-                  }
-                  ANIMS.add(clock);
-                  try {
-                      String[] types = {"StatusIconContainer", "BatteryMeterView"};
-                      for (String type : types) {
-                          View a = find(s.getRootView(), type, KIND_STATUS);
-                          View b = find(q.getRootView(), type, KIND_QS);
-                          if (a != null && b != null) {
-                              Anim an = new Anim(a, b, false);
-                              an.begin();
-                              if (an.valid) ANIMS.add(an);
-                          }
-                      }
-                  } catch (Throwable t) {
-                      Log.e(t);
-                  }
-                  cycle = true;
-                  settled = false;
-                  if (LOGGED.add("cycle-start")) Log.i("first transition started, parts=" + ANIMS.size());
-              }
-
-              static void endCycle() {
-                  for (Anim a : ANIMS) a.restore(overlayRoot);
-                  ANIMS.clear();
-                  cycle = false;
-                  settled = false;
-                  overlayRoot = null;
-              }
-
-              static View find(View v, String type, int kind) {
-                  if (v == null) return null;
-                  if (v.getClass().getName().contains(type) && v.getWidth() > 0
-                          && (kind == KIND_QS || v.isShown()) && classify(v) == kind) {
-                      return v;
-                  }
-                  if (v instanceof ViewGroup) {
-                      ViewGroup g = (ViewGroup) v;
-                      for (int i = 0; i < g.getChildCount(); i++) {
-                          View r = find(g.getChildAt(i), type, kind);
-                          if (r != null) return r;
-                      }
-                  }
-                  return null;
-              }
-
-              static TextView pick(List<WeakReference<TextView>> l) {
-                  TextView best = null;
-                  for (int i = l.size() - 1; i >= 0; i--) {
-                      TextView t = l.get(i).get();
-                      if (t == null) {
-                          l.remove(i);
-                          continue;
-                      }
-                      if (!t.isAttachedToWindow()) continue;
-                      if (best == null) best = t;
-                      if (t.isShown()) return t;
-                  }
-                  return best;
-              }
-
-              // =========================================================================================
-              // geometry helpers
-              // =========================================================================================
-              /** screen rect {x, y, w, h} from LAYOUT positions only (ignores translations/animations). */
-              static float[] layoutRect(View v) {
-                  float x = 0, y = 0;
-                  View c = v;
-                  while (c.getParent() instanceof View) {
-                      View pv = (View) c.getParent();
-                      x += c.getLeft() - pv.getScrollX();
-                      y += c.getTop() - pv.getScrollY();
-                      c = pv;
-                  }
-                  int[] rl = new int[2];
-                  c.getLocationOnScreen(rl);
-                  return new float[]{rl[0] + x, rl[1] + y, v.getWidth(), v.getHeight()};
-              }
-
-              /** center of the actual text inside a TextView whose layout rect is r. */
-              static float[] textCenter(TextView t, float[] r) {
-                  CharSequence cs = t.getText();
-                  float tw = t.getPaint().measureText(cs, 0, cs.length());
-                  Paint.FontMetrics fm = t.getPaint().getFontMetrics();
-                  float th = fm.descent - fm.ascent;
-                  int g = Gravity.getAbsoluteGravity(t.getGravity(), t.getLayoutDirection());
-                  float cx;
-                  switch (g & Gravity.HORIZONTAL_GRAVITY_MASK) {
-                      case Gravity.RIGHT:
-                          cx = r[0] + r[2] - t.getPaddingRight() - tw / 2f;
-                          break;
-                      case Gravity.CENTER_HORIZONTAL:
-                          cx = r[0] + r[2] / 2f;
-                          break;
-                      default:
-                          cx = r[0] + t.getPaddingLeft() + tw / 2f;
-                  }
-                  float cy;
-                  switch (t.getGravity() & Gravity.VERTICAL_GRAVITY_MASK) {
-                      case Gravity.BOTTOM:
-                          cy = r[1] + r[3] - t.getPaddingBottom() - th / 2f;
-                          break;
-                      case Gravity.CENTER_VERTICAL:
-                          cy = r[1] + r[3] / 2f;
-                          break;
-                      default:
-                          cy = r[1] + t.getPaddingTop() + th / 2f;
-                  }
-                  return new float[]{cx, cy};
-              }
-
-              static float clamp(float f) {
-                  return f < 0f ? 0f : (f > 1f ? 1f : f);
-              }
-
-              // =========================================================================================
-              // one moving part (clock / icon group / battery)
-              // =========================================================================================
-              static final class Anim {
-                  final View src, dst;
-                  final boolean text;
-                  View ghost;
-                  Bitmap bmp;
-                  boolean valid;
-                  float srcAlpha, dstAlpha;
-                  float sx, sy, dx, dy, sSize, dSize, scaleTo = 1f;
-                  int sColor, dColor, gw, gh;
-                  String lastText = "";
-
-                  Anim(View src, View dst, boolean text) {
-                      this.src = src;
-                      this.dst = dst;
-                      this.text = text;
-                  }
-
-                  void begin() {
-                      srcAlpha = src.getAlpha();
-                      dstAlpha = dst.getAlpha();
-                      float[] sr = layoutRect(src), dr = layoutRect(dst);
-                      if (sr[2] < 1 || sr[3] < 1 || dr[2] < 1 || dr[3] < 1) return;
-                      if (text) {
-                          TextView s = (TextView) src, d = (TextView) dst;
-                          float[] sc = textCenter(s, sr), dc = textCenter(d, dr);
-                          sx = sc[0];
-                          sy = sc[1];
-                          dx = dc[0];
-                          dy = dc[1];
-                          sSize = s.getTextSize();
-                          dSize = d.getTextSize();
-                          sColor = s.getCurrentTextColor();
-                          dColor = d.getCurrentTextColor();
-                          TextView g = new TextView(s.getContext());
-                          g.setIncludeFontPadding(s.getIncludeFontPadding());
-                          g.setSingleLine(true);
-                          g.setPadding(0, 0, 0, 0);
-                          g.setTypeface(s.getTypeface());
-                          g.setLetterSpacing(s.getLetterSpacing());
-                          g.setText(s.getText());
-                          lastText = s.getText().toString();
-                          ghost = g;
-                      } else {
-                          int w = Math.max(1, src.getWidth()), h = Math.max(1, src.getHeight());
-                          try {
-                              bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                              src.draw(new Canvas(bmp));
-                          } catch (Throwable t) {
-                              Log.e("snapshot failed", t);
-                              return;
-                          }
-                          ImageView g = new ImageView(src.getContext());
-                          g.setImageBitmap(bmp);
-                          g.setScaleType(ImageView.ScaleType.FIT_XY);
-                          g.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-                                  View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
-                          g.layout(0, 0, w, h);
-                          sx = sr[0] + sr[2] / 2f;
-                          sy = sr[1] + sr[3] / 2f;
-                          dx = dr[0] + dr[2] / 2f;
-                          dy = dr[1] + dr[3] / 2f;
-                          float k = dr[2] / sr[2];
-                          scaleTo = k < 0.4f ? 0.4f : (k > 3f ? 3f : k);
-                          ghost = g;
-                      }
-                      valid = true;
-                  }
-
-                  void apply(float e, float f) {
-                      ViewGroup root = overlayRoot;
-                      if (!valid || root == null) return;
-                      src.setAlpha(0f);
-                      int[] rl = new int[2];
-                      root.getLocationOnScreen(rl);
-                      if (ghost.getParent() == null) root.getOverlay().add(ghost);
-                      if (text) {
-                          TextView g = (TextView) ghost;
-                          String now = ((TextView) src).getText().toString();
-                          if (!now.equals(lastText)) {
-                              g.setText(((TextView) src).getText());
-                              lastText = now;
-                          }
-                          g.setTextSize(TypedValue.COMPLEX_UNIT_PX, sSize + (dSize - sSize) * e);
-                          g.setTextColor((Integer) EVAL.evaluate(e, sColor, dColor));
-                          g.measure(0, 0);
-                          gw = g.getMeasuredWidth();
-                          gh = g.getMeasuredHeight();
-                          g.layout(0, 0, gw, gh);
-                      } else {
-                          gw = ghost.getWidth();
-                          gh = ghost.getHeight();
-                          float sc = 1f + (scaleTo - 1f) * e;
-                          ghost.setScaleX(sc);
-                          ghost.setScaleY(sc);
-                      }
-                      float cx = sx + (dx - sx) * e, cy = sy + (dy - sy) * e;
-                      ghost.setTranslationX(cx - gw / 2f - rl[0]);
-                      ghost.setTranslationY(cy - gh / 2f - rl[1]);
-                      ghost.setAlpha(1f - f);
-                      dst.setAlpha(f);
-                  }
-
-                  void detach(ViewGroup root) {
-                      if (ghost != null && ghost.getParent() != null && root != null) {
-                          root.getOverlay().remove(ghost);
-                      }
-                  }
-
-                  /** shade fully open: real header views take over. */
-                  void settle(ViewGroup root) {
-                      detach(root);
-                      if (valid) dst.setAlpha(1f);
-                  }
-
-                  /** shade closed again: give everything back to SystemUI. */
-                  void restore(ViewGroup root) {
-                      detach(root);
-                      if (valid) {
-                          src.setAlpha(srcAlpha);
-                          dst.setAlpha(dstAlpha);
-                      }
-                      if (bmp != null) {
-                          bmp.recycle();
-                          bmp = null;
-                      }
-                  }
-              }
-          }
-          EOF
+          unzip -q project.zip -d qs-clock-module
+          find qs-clock-module -type f | sort
 
       - name: Prepare signing key
         env:
@@ -910,26 +229,25 @@ jobs:
         working-directory: qs-clock-module
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+          VERSION_NAME: 2.0.${{ github.run_number }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Collect APK
-        run: cp qs-clock-module/app/build/outputs/apk/release/app-release.apk "QsClockTransition-v1.0.${{ github.run_number }}.apk"
+        run: cp qs-clock-module/app/build/outputs/apk/release/app-release.apk "QsClockTransition-v2.0.${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: QsClockTransition
-          path: QsClockTransition-v1.0.${{ github.run_number }}.apk
+          path: QsClockTransition-v2.0.${{ github.run_number }}.apk
 
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: QS Clock Transition v1.0.${{ github.run_number }}
-          files: QsClockTransition-v1.0.${{ github.run_number }}.apk
+          tag_name: v2.0.${{ github.run_number }}
+          name: QS Clock Transition v2.0.${{ github.run_number }} (debug)
+          files: QsClockTransition-v2.0.${{ github.run_number }}.apk
           body: |
-            LSPosed module for One UI 8.5+.
-            1. Install the APK, enable it in LSPosed, scope: **System UI** only.
-            2. Restart System UI (or reboot).
-            3. Pull the status bar down: clock, status icons and battery glide into the Quick Panel header.
-            Logs: `logcat | grep QsClockTransition` (also in the LSPosed module log).
+            LSPosed module for One UI 8.5+ (debug build with launcher app + logger).
+            1. Install the APK, enable it in LSPosed, scope: **System UI** only, reboot.
+            2. Open the "QS Clock Transition" app: Ping -> View dump -> Logs.
+            3. Pull the status bar down; use "Test (6 sn)" to simulate the animation with the shade open.
